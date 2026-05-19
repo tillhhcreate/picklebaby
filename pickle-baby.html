@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥒 Pickle Baby – Wie groß ist dein Baby?</title>
+<meta property="og:title" content="🥒 Pickle Baby">
+<meta property="og:description" content="Dein Baby, verglichen mit Pickles aus aller Welt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brine: #1a2e1a;
+    --jar: #2d4a2d;
+    --dill: #4a7c4a;
+    --foam: #c8e6c8;
+    --cream: #f5f0e8;
+    --acid: #d4e84a;
+    --vinegar: #8b9e3a;
+    --label: #f0e6c8;
+    --ink: #1a1a0e;
+    --muted: #5a6e4a;
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--brine);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='1' height='1' fill='%23ffffff08'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--acid);
+    margin-bottom: 12px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 12vw, 64px);
+    font-weight: 700;
+    line-height: 0.95;
+    color: var(--cream);
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--acid);
+  }
+
+  header p {
+    margin-top: 14px;
+    font-size: 15px;
+    color: var(--foam);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* Week selector */
+  .week-section {
+    background: var(--jar);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid #3a5a3a;
+  }
+
+  .week-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+  }
+
+  .week-top label {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--foam);
+    font-weight: 500;
+  }
+
+  .week-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--acid);
+    line-height: 1;
+  }
+
+  .week-display span {
+    font-size: 14px;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--acid) var(--pct, 22%), #3a5a3a var(--pct, 22%));
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--acid);
+    border: 3px solid var(--brine);
+    box-shadow: 0 0 0 2px var(--acid);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:active {
+    transform: scale(1.2);
+  }
+
+  .week-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Main pickle card */
+  .pickle-card {
+    background: var(--label);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid #e8ddb8;
+    color: var(--ink);
+    transition: transform 0.3s ease;
+  }
+
+  .pickle-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--dill) 0, var(--dill) 8px,
+      var(--acid) 8px, var(--acid) 16px
+    );
+  }
+
+  .pickle-emoji {
+    font-size: 72px;
+    text-align: center;
+    display: block;
+    margin: 16px 0 20px;
+    animation: bob 3s ease-in-out infinite;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .pickle-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .pickle-origin {
+    text-align: center;
+    font-size: 13px;
+    color: #6b5e3a;
+    font-style: italic;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .pickle-origin .flags {
+    font-style: normal;
+  }
+
+  .pickle-desc {
+    background: rgba(0,0,0,0.06);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #4a3e20;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .stat {
+    background: var(--brine);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid #3a5a3a;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--acid);
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Progress bars */
+  .progress-section {
+    background: var(--jar);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    border: 1px solid #3a5a3a;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .prog-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .prog-name {
+    font-size: 12px;
+    color: var(--foam);
+    min-width: 52px;
+  }
+
+  .prog-track {
+    flex: 1;
+    height: 6px;
+    background: #1a2e1a;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .prog-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--acid);
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .prog-fill.weight {
+    background: var(--foam);
+  }
+
+  .prog-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--acid);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  .prog-val.weight {
+    color: var(--foam);
+  }
+
+  /* Fun note */
+  .fun-note {
+    background: var(--jar);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    border: 1px solid #3a5a3a;
+    border-left: 4px solid var(--acid);
+  }
+
+  .fun-note p {
+    font-size: 15px;
+    color: var(--foam);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* Share button */
+  .share-section {
+    text-align: center;
+  }
+
+  .share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--acid);
+    color: var(--brine);
+    border: none;
+    border-radius: 50px;
+    padding: 16px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(212, 232, 74, 0.3);
+    letter-spacing: 0.02em;
+  }
+
+  .share-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(212, 232, 74, 0.4);
+  }
+
+  .share-btn:active {
+    transform: scale(0.97);
+  }
+
+  .share-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .share-toast {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--acid);
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .share-toast.show { opacity: 1; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #2d4a2d;
+  }
+
+  footer p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  footer strong {
+    color: var(--foam);
+    font-weight: 500;
+  }
+
+  /* Fade transition for card */
+  .pickle-card.changing {
+    opacity: 0.6;
+    transform: scale(0.98);
+  }
+
+  /* Decorative bubbles */
+  .bubbles {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 200px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: -20px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(200, 230, 200, 0.12);
+    animation: rise linear infinite;
+  }
+
+  @keyframes rise {
+    to { transform: translateY(-220px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bubbles" id="bubbles"></div>
+
+<div class="container">
+  <header>
+    <div class="logo">Since SSW 1</div>
+    <h1>Pickle<br><em>Baby</em></h1>
+    <p>Wie groß ist dein Baby – verglichen mit Pickles aus aller Welt.</p>
+  </header>
+
+  <div class="week-section">
+    <div class="week-top">
+      <label>Schwangerschaftswoche</label>
+      <div class="week-display" id="weekDisplay">12 <span>SSW</span></div>
+    </div>
+    <input type="range" id="weekSlider" min="4" max="40" value="12" step="1">
+    <div class="week-ticks">
+      <span>SSW 4</span>
+      <span>SSW 12</span>
+      <span>SSW 20</span>
+      <span>SSW 28</span>
+      <span>SSW 40</span>
+    </div>
+  </div>
+
+  <div class="pickle-card" id="pickleCard">
+    <span class="pickle-emoji" id="pickleEmoji">🥒</span>
+    <div class="pickle-name" id="pickleName">Cornichon</div>
+    <div class="pickle-origin">
+      <span class="flags" id="pickleFlag">🇫🇷</span>
+      <span id="pickleOrigin">Frankreich – Gewürzgurke in Essig</span>
+    </div>
+    <div class="pickle-desc" id="pickleDesc">Die klassische kleine französische Gewürzgurke, eingelegt in Weißweinessig.</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Länge Fötus</div>
+        <div class="stat-value" id="fetusCm">5,4</div>
+        <div class="stat-sub">Zentimeter</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Gewicht Fötus</div>
+        <div class="stat-value" id="fetusG">14</div>
+        <div class="stat-sub">Gramm</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">Entwicklung bis zur Geburt</div>
+    <div class="prog-row">
+      <span class="prog-name">Länge</span>
+      <div class="prog-track"><div class="prog-fill" id="barCm" style="width:10%"></div></div>
+      <span class="prog-val" id="barCmVal">5,4 cm</span>
+    </div>
+    <div class="prog-row">
+      <span class="prog-name">Gewicht</span>
+      <div class="prog-track"><div class="prog-fill weight" id="barG" style="width:0%"></div></div>
+      <span class="prog-val weight" id="barGVal">14 g</span>
+    </div>
+  </div>
+
+  <div class="fun-note">
+    <p id="funNote">„Der perfekte Pickle-Match! Eine klassische Cornichon – klein, knackig, voller Potenzial."</p>
+  </div>
+
+  <div class="share-section">
+    <button class="share-btn" id="shareBtn" onclick="shareApp()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+      </svg>
+      Diese Woche teilen
+    </button>
+    <div class="share-toast" id="shareToast">Link kopiert! 🥒</div>
+  </div>
+
+  <footer>
+    <p>
+      <strong>Pickle Baby</strong> – weil Babys in Gurken-Größen denken.<br>
+      Fötus-Daten basieren auf medizinischen Referenzwerten.<br>
+      Mit Liebe und Essig gemacht. 🫙
+    </p>
+  </footer>
+</div>
+
+<script>
+const fetus = {
+  4:{cm:0.1,g:0}, 5:{cm:0.2,g:0}, 6:{cm:0.6,g:1}, 7:{cm:1.0,g:1},
+  8:{cm:1.6,g:1}, 9:{cm:2.3,g:2}, 10:{cm:3.1,g:4}, 11:{cm:4.1,g:7},
+  12:{cm:5.4,g:14}, 13:{cm:6.7,g:23}, 14:{cm:8.7,g:43}, 15:{cm:10.1,g:70},
+  16:{cm:11.6,g:100}, 17:{cm:13.0,g:140}, 18:{cm:14.2,g:190}, 19:{cm:15.3,g:240},
+  20:{cm:16.4,g:300}, 21:{cm:26.7,g:360}, 22:{cm:27.8,g:430}, 23:{cm:28.9,g:500},
+  24:{cm:30.0,g:600}, 25:{cm:34.6,g:660}, 26:{cm:35.6,g:760}, 27:{cm:36.6,g:875},
+  28:{cm:37.6,g:1005}, 29:{cm:38.6,g:1150}, 30:{cm:39.9,g:1300}, 31:{cm:41.1,g:1500},
+  32:{cm:42.4,g:1700}, 33:{cm:43.7,g:1900}, 34:{cm:45.0,g:2100}, 35:{cm:46.2,g:2380},
+  36:{cm:47.4,g:2620}, 37:{cm:48.6,g:2860}, 38:{cm:49.8,g:3100}, 39:{cm:50.7,g:3300},
+  40:{cm:51.2,g:3400}
+};
+
+const pickles = [
+  {week:4, name:"Eingelegtes Senfkorn", emoji:"🟡", flag:"🇩🇪🇫🇷", origin:"Deutschland / Frankreich – Senf-Einlage", desc:"Das Kleinste, was man einlegen kann – ein einzelnes Senfkorn in Weinessig.", note:"Kleiner als ein Senfkorn – aber schon mit Herzschlag."},
+  {week:5, name:"Eingelegte Kapernknospe", emoji:"🫙", flag:"🇮🇹🇬🇷", origin:"Mittelmeer – Kapern in Salz oder Essig", desc:"Die Knospe der Kapernpflanze, eingelegt bevor sie sich öffnet.", note:"Kaum sichtbar im Glas, aber schon vorhanden."},
+  {week:6, name:"Eingelegte Kapernbeere", emoji:"🫙", flag:"🇪🇸", origin:"Spanien – Kapernbeeren in Lake", desc:"Die reife Beere der Kapernpflanze, eingelegt in Salzlake.", note:"Ungefähr so groß wie eine ganze Kapernbeere."},
+  {week:7, name:"Eingelegtes grünes Pfefferkorn", emoji:"🟢", flag:"🇮🇳", origin:"Indien – grüne Pfefferkörner in Lake", desc:"Grüne Pfefferkörner weich und mild eingelegt – direkt vom Stiel.", note:"Drei Pfefferkörner übereinander – das ist dein Baby!"},
+  {week:8, name:"Eingelegte Silberzwiebel", emoji:"🧅", flag:"🇬🇧", origin:"England – Pickled onions", desc:"Der britische Pub-Klassiker. Klein, knackig, sauer. Unverzichtbar.", note:"Kleiner als eine Silberzwiebel – schon deutlich gewachsen."},
+  {week:9, name:"Große Silberzwiebel (Uitje)", emoji:"🧅", flag:"🇳🇱", origin:"Niederlande – Uitjes in Azijn", desc:"Eine ausgewachsene eingelegte Silberzwiebel, holländische Tradition.", note:"Prall wie eine große Uitje aus dem Glas."},
+  {week:10, name:"Eingelegte Jalapeño-Scheibe", emoji:"🌶️", flag:"🇲🇽", origin:"Mexiko – Jalapeños en escabeche", desc:"Eine Scheibe der eingelegten Jalapeño – scharf, sauer, unwiderstehlich.", note:"Scharf, sauer, mexikanisch – perfekt auf Tacos."},
+  {week:11, name:"Ganze eingelegte Jalapeño", emoji:"🌶️", flag:"🇲🇽", origin:"Mexiko – ganze Jalapeño in Essig", desc:"Eine ganze eingelegte Jalapeño – feurig und voller Charakter.", note:"Eine ganze feurige Jalapeño – dein Baby wächst rasant."},
+  {week:12, name:"Cornichon", emoji:"🥒", flag:"🇫🇷", origin:"Frankreich – Gewürzgurke in Weißweinessig", desc:"Die klassische kleine französische Gewürzgurke. Knackig, aromatisch.", note:"Der perfekte Pickle-Match! Eine klassische Cornichon."},
+  {week:13, name:"Tsukemono-Gurke", emoji:"🥒", flag:"🇯🇵", origin:"Japan – 漬物 in Salz-Reiskleie (Nukazuke)", desc:"In Reiskleie fermentierte Gurke – zart, salzig, umami.", note:"Zart, salzig, knackig – der japanische Beilagen-Klassiker."},
+  {week:14, name:"Eingelegter Pepperoncini", emoji:"🫑", flag:"🇮🇹🇬🇷", origin:"Italien / Griechenland – mild eingelegt", desc:"Mild eingelegter Pepperoncini – typisch mediterran und fruchtig.", note:"Mild und fruchtig – direkt aus dem Antipasti-Glas."},
+  {week:15, name:"Eingelegte Peperoni (ganz)", emoji:"🌶️", flag:"🇮🇹🇪🇸", origin:"Südeuropa – rote Peperoni in Essig", desc:"Eine ganze eingelegte rote Peperoni, prall und aromatisch.", note:"Prall und aromatisch, volle Peperoni-Energie."},
+  {week:16, name:"Halbe Dill Pickle", emoji:"🥒", flag:"🇺🇸", origin:"USA – halbierte Dill Pickle", desc:"Der amerikanische Diner-Klassiker, halbiert serviert. Dilly und knackig.", note:"Halb so groß wie eine Dill Pickle – schon stattlich!"},
+  {week:17, name:"Eingelegte Karotte (Đồ chua)", emoji:"🥕", flag:"🇻🇳", origin:"Vietnam – süß-sauer in Reisessig", desc:"Knackige Karotte in süß-saurem Reisessig – die Seele des Bánh mì.", note:"Knackig und frisch – perfekt im Bánh mì."},
+  {week:18, name:"Eingelegte Rote Bete (Rödbetor)", emoji:"🟣", flag:"🇸🇪🇩🇰", origin:"Skandinavien – ganze Rote Bete in Essig", desc:"Tief violett, süß-sauer eingelegt – auf jedem Smörgåsbord.", note:"Tief violett, süß-sauer – auf jedem Smörgåsbord."},
+  {week:19, name:"Eingelegte Zucchini", emoji:"🥒", flag:"🇮🇹", origin:"Italien – Zucchine sott'aceto", desc:"Baby-Zucchini in Weißweinessig und Kräutern – zartes Antipasto.", note:"Zarte Zucchini aus dem Antipasti-Glas."},
+  {week:20, name:"Große Dill Pickle", emoji:"🥒", flag:"🇺🇸🇵🇱", origin:"USA / Polen – ganze Gurke in Dill-Lake", desc:"Die ikonische ganze Dill Pickle. Knackig, duftig, unwiderstehlich.", note:"Die Ikone! Knackig, duftig nach Dill, unwiderstehlich."},
+  {week:22, name:"Salzlimette (Hamad M'rakad)", emoji:"🍋", flag:"🇲🇦", origin:"Marokko – in Salz und eigenem Saft fermentiert", desc:"In Salz fermentierte Limette – intensiv, blumig, unverzichtbar in der Tajine.", note:"Intensiv und blumig – unverzichtbar in der nordafrikanischen Küche."},
+  {week:24, name:"Eingelegte Paprika (ganz)", emoji:"🫑", flag:"🇭🇺🇹🇷", origin:"Ungarn / Türkei – ganze Paprika in Lake", desc:"Eine ganze eingelegte Paprikaschote – prall, aromatisch, typisch balkanisch.", note:"Prall und aromatisch – direkt aus dem ungarischen Glas."},
+  {week:26, name:"Eingelegte Aubergine", emoji:"🍆", flag:"🇮🇹", origin:"Italien – Melanzane sott'olio", desc:"In Olivenöl, Knoblauch und Kräutern eingelegte Aubergine. Süditalienische Tradition.", note:"Üppig und aromatisch – süditalienische Tradition."},
+  {week:28, name:"Eingelegte Mango (Aam ka Achar)", emoji:"🥭", flag:"🇮🇳", origin:"Indien – Mango in Senföl und Gewürzen", desc:"Rohe Mango eingelegt in Senföl, Chili, Bockshornklee. Der König der indischen Pickles.", note:"Scharf, sauer, würzig – der König der indischen Pickles."},
+  {week:30, name:"Sauerkrautglas (720 ml)", emoji:"🫙", flag:"🇩🇪", origin:"Deutschland – fermentierter Weißkohl", desc:"Ein volles 720-ml-Sauerkrautglas, frisch fermentiert und probiotisch.", note:"Dein Baby wiegt jetzt ungefähr wie ein volles Sauerkrautglas."},
+  {week:32, name:"Kimchi-Pak-Choi", emoji:"🥬", flag:"🇰🇷", origin:"Korea – 배추김치 aus dem Onggi-Topf", desc:"Pak-Choi-Kimchi, frisch fermentiert – lebendig, würzig, probiotisch.", note:"Lebendig, würzig, probiotisch – aus dem Onggi-Topf."},
+  {week:34, name:"Eingelegte Rübe (Lift)", emoji:"🫙", flag:"🇱🇧🇹🇷", origin:"Libanon / Türkei – pink durch Rote Bete", desc:"Leuchtend pink eingelegte Rübe aus der Levante – ein echter Blickfang.", note:"Leuchtend pink und intensiv – ein Schatz aus der Levante."},
+  {week:36, name:"Ganzer eingelegter Kohlkopf", emoji:"🥬", flag:"🇷🇴🇵🇱", origin:"Osteuropa – Kopfsauerkraut (für Sarmale)", desc:"Ein ganzer Kohl in Salzlake fermentiert – die Basis für Sarmale.", note:"Ein ganzer Kohlkopf in Salzlake – Basis für Sarmale."},
+  {week:38, name:"Kimchi aus einem Kohlkopf", emoji:"🥬", flag:"🇰🇷", origin:"Korea – 통배추김치, ganzer Chinakohl", desc:"Ein ganzer Chinakohl als Kimchi verarbeitet – prall, fertig, perfekt.", note:"Ein ganzer Kohl als Kimchi – prall, fertig, fast da."},
+  {week:40, name:"2 × Kimchi-Glas (je 1 kg)", emoji:"🫙", flag:"🇰🇷", origin:"Korea – Kimchi, Familiengröße", desc:"Zwei volle 1-kg-Kimchi-Gläser nebeneinander. Bereit zum Öffnen!", note:"Bereit zum Öffnen – willkommen auf der Welt! 🎉"}
+];
+
+const maxCm = 52, maxG = 3500;
+
+function getPickle(week) {
+  let best = pickles[0];
+  for (const p of pickles) { if (p.week <= week) best = p; else break; }
+  return best;
+}
+
+function fmtG(g) {
+  if (g < 1) return '< 1 g';
+  if (g >= 1000) return (g/1000).toFixed(1).replace('.',',') + ' kg';
+  return g + ' g';
+}
+
+function fmtCm(c) { return c.toString().replace('.',','); }
+
+function render(week) {
+  const f = fetus[week] || fetus[40];
+  const p = getPickle(week);
+  const card = document.getElementById('pickleCard');
+
+  card.classList.add('changing');
+  setTimeout(() => card.classList.remove('changing'), 300);
+
+  document.getElementById('weekDisplay').innerHTML = week + ' <span>SSW</span>';
+  document.getElementById('pickleEmoji').textContent = p.emoji;
+  document.getElementById('pickleName').textContent = p.name;
+  document.getElementById('pickleFlag').textContent = p.flag;
+  document.getElementById('pickleOrigin').textContent = p.origin;
+  document.getElementById('pickleDesc').textContent = p.desc;
+  document.getElementById('funNote').textContent = '„' + p.note + '"';
+
+  document.getElementById('fetusCm').textContent = fmtCm(f.cm);
+  document.getElementById('fetusG').textContent = fmtG(f.g);
+
+  const pCm = Math.min(100, (f.cm / maxCm) * 100).toFixed(1);
+  const pG  = f.g > 0 ? Math.min(100, (f.g  / maxG)  * 100).toFixed(1) : 0.3;
+
+  document.getElementById('barCm').style.width = pCm + '%';
+  document.getElementById('barG').style.width  = pG  + '%';
+  document.getElementById('barCmVal').textContent = fmtCm(f.cm) + ' cm';
+  document.getElementById('barGVal').textContent  = fmtG(f.g);
+
+  const pct = ((week - 4) / (40 - 4) * 100).toFixed(1);
+  const slider = document.getElementById('weekSlider');
+  slider.style.setProperty('--pct', pct + '%');
+}
+
+document.getElementById('weekSlider').addEventListener('input', e => render(parseInt(e.target.value)));
+render(12);
+
+// Share
+function shareApp() {
+  const week = document.getElementById('weekSlider').value;
+  const p = getPickle(parseInt(week));
+  const text = `🥒 SSW ${week}: Mein Baby ist so groß wie ${p.name}! ${p.flag}\nPickle Baby – Babygröße in Pickles: `;
+  const url = window.location.href.split('?')[0] + '?ssw=' + week;
+
+  if (navigator.share) {
+    navigator.share({ title: 'Pickle Baby 🥒', text, url })
+      .catch(() => copyFallback(url));
+  } else {
+    copyFallback(url);
+  }
+}
+
+function copyFallback(url) {
+  navigator.clipboard.writeText(url).then(() => {
+    const t = document.getElementById('shareToast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  });
+}
+
+// Read SSW from URL
+const urlParams = new URLSearchParams(window.location.search);
+const sswParam = parseInt(urlParams.get('ssw'));
+if (sswParam >= 4 && sswParam <= 40) {
+  document.getElementById('weekSlider').value = sswParam;
+  render(sswParam);
+}
+
+// Bubbles
+const bubblesEl = document.getElementById('bubbles');
+for (let i = 0; i < 12; i++) {
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.style.cssText = `left:${Math.random()*100}%;width:${4+Math.random()*10}px;height:${4+Math.random()*10}px;animation-duration:${4+Math.random()*6}s;animation-delay:${Math.random()*6}s;opacity:${0.05+Math.random()*0.1}`;
+  bubblesEl.appendChild(b);
+}
+</script>
+</body>
+</html>
